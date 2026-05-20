@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صيدلية دواء أفندي | DawsCandy Pharmacy</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C8001A;
+    --red-dark: #8B0012;
+    --red-light: #FF1A35;
+    --gold: #D4A847;
+    --gold-light: #F0C060;
+    --cream: #FFF8F0;
+    --dark: #0A0A0A;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body.menu-open { overflow: hidden; }
+
+  .page-progress {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: var(--scroll-progress, 0%);
+    height: 3px;
+    z-index: 200;
+    background: linear-gradient(90deg, var(--gold), var(--red-light), var(--gold));
+    box-shadow: 0 0 18px rgba(255, 26, 53, 0.55);
+    pointer-events: none;
+  }
+
+  .cursor-glow {
+    position: fixed;
+    width: 320px;
+    height: 320px;
+    top: 0;
+    right: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,26,53,0.18), rgba(212,168,71,0.08) 36%, transparent 68%);
+    transform: translate3d(calc(var(--mouse-x, 50vw) - 50%), calc(var(--mouse-y, 50vh) - 50%), 0);
+    filter: blur(6px);
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 3;
+    mix-blend-mode: screen;
+    transition: opacity 0.3s ease;
+  }
+
+  .ambient-layer {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 14% 18%, rgba(200,0,26,0.22), transparent 22rem),
+      radial-gradient(circle at 82% 74%, rgba(212,168,71,0.13), transparent 26rem),
+      linear-gradient(180deg, #090909, #0c0204 52%, #050505);
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 3rem;
+    background: linear-gradient(180deg, rgba(10,10,10,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(2px);
+    transition: background 0.4s, padding 0.4s, transform 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.97);
+    border-bottom: 1px solid rgba(200,0,26,0.3);
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .logo-circle {
+    width: 48px; height: 48px;
+    background: var(--red);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 0 20px rgba(200,0,26,0.5);
+    animation: pulse-logo 3s ease-in-out infinite;
+  }
+  @keyframes pulse-logo {
+    0%,100% { box-shadow: 0 0 20px rgba(200,0,26,0.5); }
+    50% { box-shadow: 0 0 40px rgba(200,0,26,0.9); }
+  }
+  .logo-text { font-size: 1rem; font-weight: 700; line-height: 1.2; }
+  .logo-text span { color: var(--gold); font-size: 0.75rem; font-weight: 400; display: block; }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after,
+  .nav-links a.active::after { transform: scaleX(1); }
+  .nav-links a.active { color: var(--gold); }
+
+  .nav-toggle {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+    color: white;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-toggle span {
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 999px;
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  body.menu-open .nav-toggle span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  body.menu-open .nav-toggle span:nth-child(2) { opacity: 0; }
+  body.menu-open .nav-toggle span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  .nav-cta {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 50px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(200,0,26,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-cta:hover {
+    background: var(--red-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(200,0,26,0.6);
+  }
+
+  /* ─── HERO ─── */
+  #hero {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent 0 8%, rgba(255,255,255,0.04) 8.2% 8.4%, transparent 8.6% 100%),
+      radial-gradient(circle at calc(50% + var(--parallax-x, 0px)) calc(48% + var(--parallax-y, 0px)), rgba(255,255,255,0.18), transparent 18rem);
+    opacity: 0.75;
+  }
+
+  #hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(10,10,10,0.65) 0%,
+      rgba(200,0,26,0.1) 50%,
+      rgba(10,10,10,0.75) 100%
+    );
+    z-index: 1;
+  }
+
+  .hero-overlay::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 38%;
+    background: linear-gradient(180deg, transparent, var(--dark));
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 2rem;
+    animation: hero-in 1.2s ease forwards;
+    transform: translate3d(calc(var(--parallax-x, 0px) * -0.18), calc(var(--parallax-y, 0px) * -0.18), 0);
+    will-change: transform;
+    isolation: isolate;
+  }
+  .hero-content::before {
+    content: '';
+    position: absolute;
+    inset: -5rem -7rem;
+    z-index: -1;
+    background: radial-gradient(circle, rgba(0,0,0,0.42), rgba(0,0,0,0.16) 42%, transparent 70%);
+    pointer-events: none;
+  }
+  @keyframes hero-in {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(212,168,71,0.2);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 0.4rem 1.2rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+    animation: hero-in 1.2s 0.2s ease both;
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    animation: hero-in 1.2s 0.4s ease both;
+    text-wrap: balance;
+    text-shadow: 0 10px 36px rgba(0,0,0,0.7);
+  }
+  .hero-title .highlight {
+    color: var(--red-light);
+    text-shadow: 0 0 40px rgba(200,0,26,0.6);
+  }
+  .hero-title .gold { color: var(--gold); }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 2.5rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    animation: hero-in 1.2s 0.6s ease both;
+    text-shadow: 0 4px 22px rgba(0,0,0,0.8);
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: hero-in 1.2s 0.8s ease both;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 0.9rem 2.5rem;
+    border-radius: 50px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 6px 30px rgba(200,0,26,0.5);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(200,0,26,0.7);
+    background: var(--red-light);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: white;
+    border: 1.5px solid rgba(255,255,255,0.5);
+    padding: 0.9rem 2.5rem;
+    border-radius: 50px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-outline:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-3px);
+  }
+
+  .ripple {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.55);
+    transform: translate(-50%, -50%) scale(0);
+    animation: ripple-out 0.65s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes ripple-out {
+    to { transform: translate(-50%, -50%) scale(18); opacity: 0; }
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255,255,255,0.5);
+    font-size: 0.75rem;
+    animation: float 2s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-8px); }
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.5), transparent);
+  }
+
+  /* ─── STATS STRIP ─── */
+  .stats-strip {
+    background: var(--red-dark);
+    padding: 1.5rem 3rem;
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .stat-item {
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .stat-item.visible { opacity: 1; transform: translateY(0); }
+  .stat-num {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--gold);
+    display: block;
+  }
+  .stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.7); }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+    opacity: 0;
+    transform: translateY(30px);
+    filter: blur(8px);
+    transition: opacity 0.8s ease, transform 0.8s ease, filter 0.8s ease;
+  }
+  .section-header.visible { opacity: 1; transform: translateY(0); filter: blur(0); }
+
+  .section-tag {
+    display: inline-block;
+    background: rgba(200,0,26,0.15);
+    border: 1px solid rgba(200,0,26,0.4);
+    color: var(--red-light);
+    padding: 0.35rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+  .section-title .gold { color: var(--gold); }
+  .section-desc {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.6);
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* ─── COSMETICS VIDEO SECTION ─── */
+  #cosmetics {
+    padding: 6rem 3rem;
+    background: linear-gradient(180deg, var(--dark) 0%, #0f0205 50%, var(--dark) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  #cosmetics::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(200,0,26,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cosmetics-layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .cosmetics-video-wrap {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(200,0,26,0.3);
+    opacity: 0;
+    transform: translateX(-50px);
+    transition: opacity 0.9s ease, transform 0.9s ease, box-shadow 0.4s ease;
+    transform-style: preserve-3d;
+  }
+  .cosmetics-video-wrap.visible { opacity: 1; transform: translateX(0); }
+  .cosmetics-video-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(135deg, var(--red), var(--gold), var(--red));
+    border-radius: 22px;
+    z-index: -1;
+    animation: border-spin 4s linear infinite;
+  }
+  @keyframes border-spin {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+  }
+
+  #cosmetics-video {
+    width: 100%;
+    display: block;
+    border-radius: 18px;
+    transition: transform 0.6s ease, filter 0.6s ease;
+  }
+  .cosmetics-video-wrap:hover {
+    box-shadow: 0 36px 100px rgba(200,0,26,0.45);
+  }
+  .cosmetics-video-wrap:hover #cosmetics-video {
+    transform: scale(1.035);
+    filter: saturate(1.12) contrast(1.04);
+  }
+
+  .cosmetics-info {
+    opacity: 0;
+    transform: translateX(50px);
+    transition: all 0.9s 0.2s ease;
+  }
+  .cosmetics-info.visible { opacity: 1; transform: translateX(0); }
+
+  .cosmetics-info .section-header {
+    text-align: right;
+    margin-bottom: 2rem;
+  }
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    transition: transform 0.3s, background 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    transform: translateX(110%);
+    transition: transform 0.55s ease;
+  }
+  .feature-item:hover {
+    background: rgba(200,0,26,0.1);
+    border-color: rgba(200,0,26,0.3);
+    transform: translateX(-5px);
+    box-shadow: 0 18px 45px rgba(0,0,0,0.18);
+  }
+  .feature-item:hover::after { transform: translateX(-110%); }
+  .feature-icon {
+    width: 42px; height: 42px;
+    background: rgba(200,0,26,0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .feature-text strong { display: block; font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .feature-text span { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+
+  /* ─── PRODUCTS SECTION ─── */
+  #products {
+    padding: 6rem 3rem;
+    background: var(--dark);
+    position: relative;
+  }
+
+  .products-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .product-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: opacity 0.7s ease, transform 0.45s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(40px);
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .product-card.visible { opacity: 1; transform: translateY(0); }
+  .product-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--card-x, 50%) var(--card-y, 50%), rgba(255,255,255,0.18), transparent 30%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .product-card:hover {
+    transform: translateY(-10px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) scale(1.02);
+    border-color: rgba(200,0,26,0.4);
+    box-shadow: 0 20px 60px rgba(200,0,26,0.25);
+  }
+  .product-card:hover::before { opacity: 1; }
+
+  .product-img {
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-img-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+    transition: opacity 0.3s;
+  }
+  .product-card:hover .product-img-bg { opacity: 0.25; }
+
+  .product-mockup {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mockup-svg { width: 100px; height: 140px; filter: drop-shadow(0 10px 30px rgba(0,0,0,0.5)); transition: transform 0.4s; }
+  .product-card:hover .mockup-svg { transform: scale(1.1) rotate(-3deg); }
+
+  .product-info { padding: 1.2rem; }
+  .product-brand { font-size: 0.7rem; color: var(--gold); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.3rem; }
+  .product-name { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .product-desc { font-size: 0.78rem; color: rgba(255,255,255,0.5); line-height: 1.5; margin-bottom: 1rem; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price { font-size: 1.1rem; font-weight: 900; color: var(--red-light); }
+  .product-price span { font-size: 0.75rem; color: rgba(255,255,255,0.4); font-weight: 400; }
+
+  .add-btn {
+    width: 34px; height: 34px;
+    background: var(--red);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(200,0,26,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .add-btn:hover { background: var(--red-light); transform: scale(1.15); }
+
+  .product-badge {
+    position: absolute;
+    top: 1rem; left: 1rem;
+    background: var(--red);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 50px;
+    z-index: 2;
+  }
+
+  /* ─── OFFER BANNER ─── */
+  .offer-banner {
+    max-width: 1200px;
+    margin: 3rem auto;
+    background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 50%, #FF3A4A 100%);
+    border-radius: 24px;
+    padding: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 0.7s ease, transform 0.7s ease, box-shadow 0.4s ease;
+  }
+  .offer-banner.visible { opacity: 1; transform: scale(1); }
+  .offer-banner:hover { box-shadow: 0 26px 80px rgba(200,0,26,0.35); }
+  .offer-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -10%;
+    width: 300px; height: 300px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .offer-banner::after {
+    content: '';
+    position: absolute;
+    bottom: -30%; left: 5%;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .offer-text { position: relative; z-index: 1; }
+  .offer-text h2 { font-size: 2rem; font-weight: 900; margin-bottom: 0.5rem; }
+  .offer-text p { color: rgba(255,255,255,0.8); font-size: 1rem; }
+  .offer-action { position: relative; z-index: 1; }
+  .offer-action button {
+    background: white;
+    color: var(--red);
+    border: none;
+    padding: 1rem 2.5rem;
+    border-radius: 50px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .offer-action button:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+  }
+
+  /* ─── CATEGORIES ─── */
+  #categories {
+    padding: 6rem 3rem;
+    background: linear-gradient(180deg, var(--dark) 0%, #0a0005 100%);
+  }
+  .categories-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+  }
+  .cat-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 2rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: opacity 0.55s ease, transform 0.3s ease, background 0.3s, border-color 0.3s;
+    opacity: 0;
+    transform: scale(0.9);
+    position: relative;
+    overflow: hidden;
+  }
+  .cat-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(212,168,71,0.12), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .cat-card.visible { opacity: 1; transform: scale(1); }
+  .cat-card:hover {
+    background: rgba(200,0,26,0.12);
+    border-color: var(--red);
+    transform: translateY(-5px);
+  }
+  .cat-card:hover::before { opacity: 1; }
+  .cat-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+  .cat-name { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .cat-count { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
+  .site-toast {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 220;
+    background: rgba(10,10,10,0.88);
+    color: white;
+    border: 1px solid rgba(212,168,71,0.45);
+    border-radius: 14px;
+    padding: 0.85rem 1.1rem;
+    box-shadow: 0 18px 55px rgba(0,0,0,0.45);
+    transform: translateY(120%);
+    opacity: 0;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+    backdrop-filter: blur(14px);
+    font-weight: 700;
+  }
+  .site-toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #050505;
+    border-top: 1px solid rgba(200,0,26,0.2);
+    padding: 3rem;
+  }
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+  .footer-logo { display: flex; align-items: center; gap: 0.75rem; }
+  .footer-copy { color: rgba(255,255,255,0.4); font-size: 0.85rem; }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.85rem; transition: color 0.3s; }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ─── SCROLLED ANIMATIONS ─── */
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-toggle { display: flex; }
+    .nav-cta { display: none; }
+    .nav-links {
+      position: fixed;
+      top: 72px;
+      right: 1rem;
+      left: 1rem;
+      display: grid;
+      gap: 0.25rem;
+      padding: 1rem;
+      background: rgba(10,10,10,0.94);
+      border: 1px solid rgba(212,168,71,0.22);
+      border-radius: 18px;
+      box-shadow: 0 22px 70px rgba(0,0,0,0.5);
+      backdrop-filter: blur(18px);
+      opacity: 0;
+      transform: translateY(-14px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    body.menu-open .nav-links {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .nav-links a {
+      display: block;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+    }
+    .cosmetics-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .cosmetics-info .section-header { text-align: center; }
+    .stats-strip { gap: 2rem; padding: 1.5rem; }
+    #cosmetics, #products, #categories { padding: 4rem 1.5rem; }
+    .offer-banner { padding: 2rem; text-align: center; justify-content: center; }
+    .cursor-glow { display: none; }
+    .hero-title { font-size: clamp(2.1rem, 13vw, 3.6rem); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="ambient-layer" aria-hidden="true"></div>
+<div class="page-progress" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <div class="logo-circle">💊</div>
+    <div class="logo-text">
+      صيدلية دواء أفندي
+      <span>DawsCandy Pharmacy</span>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#hero">الرئيسية</a></li>
+    <li><a href="#cosmetics">الكوزماتيكس</a></li>
+    <li><a href="#products">المنتجات</a></li>
+    <li><a href="#categories">الأقسام</a></li>
+  </ul>
+  <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <button class="nav-cta">اتصل بنا</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <video id="hero-video" autoplay loop muted playsinline>
+    <source src="hero.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">✦ صيدليتك المفضلة في مصر ✦</div>
+    <h1 class="hero-title">
+      صحتك <span class="highlight">أولويتنا</span><br>
+      وجمالك <span class="gold">فخرنا</span>
+    </h1>
+    <p class="hero-subtitle">أحدث منتجات الكوزماتيكس والرعاية الصحية بأسعار لا تُنافس</p>
+    <div class="hero-buttons">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">اكتشف المنتجات</button>
+      <button class="btn-outline" onclick="document.getElementById('cosmetics').scrollIntoView({behavior:'smooth'})">كوزماتيكس</button>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>اسكرول</span>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <span class="stat-num">+500</span>
+    <span class="stat-label">منتج متاح</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">+10K</span>
+    <span class="stat-label">عميل سعيد</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">100%</span>
+    <span class="stat-label">منتجات أصلية</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">24/7</span>
+    <span class="stat-label">خدمة العملاء</span>
+  </div>
+</div>
+
+<!-- COSMETICS VIDEO SECTION -->
+<section id="cosmetics">
+  <div class="cosmetics-layout">
+    <div class="cosmetics-video-wrap">
+      <video id="cosmetics-video" autoplay loop muted playsinline>
+        <source src="cosmetics.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="cosmetics-info">
+      <div class="section-header" style="text-align:right; opacity:1; transform:none;">
+        <div class="section-tag">✦ كوزماتيكس ✦</div>
+        <h2 class="section-title">عالم الجمال<br>في <span class="gold">صيدلية واحدة</span></h2>
+        <p class="section-desc">أحدث ماركات التجميل العالمية والمحلية بضمان الأصالة</p>
+      </div>
+      <ul class="feature-list">
+        <li class="feature-item">
+          <div class="feature-icon">💄</div>
+          <div class="feature-text">
+            <strong>مستحضرات التجميل</strong>
+            <span>Vaseline, Sheglam, Clary وأكتر</span>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon">💆</div>
+          <div class="feature-text">
+            <strong>العناية بالبشرة</strong>
+            <span>كريمات وسيروم وأمبولات متخصصة</span>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon">💇</div>
+          <div class="feature-text">
+            <strong>العناية بالشعر</strong>
+            <span>شامبو ومنتجات تقوية ضد التساقط</span>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon">🌿</div>
+          <div class="feature-text">
+            <strong>منتجات طبيعية</strong>
+            <span>خامات طبيعية 100% معتمدة طبياً</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-header" style="max-width:1200px; margin-left:auto; margin-right:auto;">
+    <div class="section-tag">✦ منتجاتنا ✦</div>
+    <h2 class="section-title">الأكثر مبيعاً في <span class="gold">مصر</span></h2>
+    <p class="section-desc">منتجات الكوزماتيكس الأكثر طلباً بأسعار حصرية</p>
+  </div>
+
+  <div class="products-grid">
+
+    <!-- Vaseline -->
+    <div class="product-card">
+      <div class="product-img" style="background: linear-gradient(135deg,#1a3a5c,#0d2035);">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#2a5a8c,#1a3a5c);"></div>
+        <span class="product-badge">الأكثر مبيعاً</span>
+        <div class="product-mockup">
+          <svg class="mockup-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="5" width="60" height="130" rx="10" fill="#E8F4FD" stroke="#AADAF5" stroke-width="1.5"/>
+            <rect x="20" y="5" width="60" height="45" rx="10" fill="#1565C0"/>
+            <rect x="20" y="40" width="60" height="10" fill="#1565C0"/>
+            <text x="50" y="32" text-anchor="middle" fill="white" font-size="8" font-weight="bold" font-family="Arial">Vaseline</text>
+            <text x="50" y="75" text-anchor="middle" fill="#1565C0" font-size="6.5" font-weight="bold" font-family="Arial">Rosy Tinted</text>
+            <text x="50" y="88" text-anchor="middle" fill="#1565C0" font-size="6" font-family="Arial">Lip Balm</text>
+            <ellipse cx="50" cy="118" rx="20" ry="8" fill="#AADAF5" opacity="0.4"/>
+          </svg>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Vaseline</div>
+        <div class="product-name">Rosy Tinted Lip Balm</div>
+        <div class="product-desc">مرطب شفاه بلون وردي خفيف مع حماية يومية</div>
+        <div class="product-footer">
+          <div class="product-price">٤٥ ج<span>/قطعة</span></div>
+          <button class="add-btn">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sheglam -->
+    <div class="product-card">
+      <div class="product-img" style="background:linear-gradient(135deg,#2d1b4e,#1a0d2e);">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#5a3490,#2d1b4e);"></div>
+        <span class="product-badge" style="background:var(--gold);color:#000;">جديد</span>
+        <div class="product-mockup">
+          <svg class="mockup-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="10" width="40" height="120" rx="6" fill="#F5E6D0" stroke="#D4B896" stroke-width="1"/>
+            <rect x="30" y="10" width="40" height="35" rx="6" fill="#8B6914"/>
+            <rect x="30" y="35" width="40" height="8" fill="#8B6914"/>
+            <ellipse cx="50" cy="10" rx="8" ry="4" fill="#A0834B"/>
+            <text x="50" y="27" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="Arial">SHEGLAM</text>
+            <text x="50" y="75" text-anchor="middle" fill="#5a3a10" font-size="6" font-weight="bold" font-family="Arial">FOUNDATION</text>
+            <text x="50" y="88" text-anchor="middle" fill="#8B6914" font-size="5.5" font-family="Arial">Skin Focus</text>
+          </svg>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Sheglam</div>
+        <div class="product-name">Skin Focus Foundation</div>
+        <div class="product-desc">كريم أساس خفيف بتغطية كاملة تدوم طوال اليوم</div>
+        <div class="product-footer">
+          <div class="product-price">١٨٠ ج<span>/قطعة</span></div>
+          <button class="add-btn">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clary -->
+    <div class="product-card">
+      <div class="product-img" style="background:linear-gradient(135deg,#1a0808,#0d0404);">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#8b0000,#4a0000);"></div>
+        <div class="product-mockup">
+          <svg class="mockup-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+            <rect x="18" y="20" width="64" height="100" rx="8" fill="#FAFAFA" stroke="#E0E0E0" stroke-width="1"/>
+            <rect x="18" y="20" width="64" height="40" rx="8" fill="#CC0000"/>
+            <rect x="18" y="50" width="64" height="10" fill="#CC0000"/>
+            <text x="50" y="38" text-anchor="middle" fill="white" font-size="10" font-weight="bold" font-family="Arial">CLARY</text>
+            <text x="50" y="75" text-anchor="middle" fill="#CC0000" font-size="6.5" font-weight="bold" font-family="Arial">Hair Fall Control</text>
+            <text x="50" y="88" text-anchor="middle" fill="#666" font-size="5.5" font-family="Arial">Shampoo 400ml</text>
+            <rect x="30" y="98" width="40" height="14" rx="7" fill="#CC0000"/>
+            <text x="50" y="108" text-anchor="middle" fill="white" font-size="6" font-weight="bold" font-family="Arial">Special Offer</text>
+          </svg>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Clary</div>
+        <div class="product-name">Hair Fall Control Shampoo</div>
+        <div class="product-desc">شامبو ضد تساقط الشعر بتركيبة متقدمة</div>
+        <div class="product-footer">
+          <div class="product-price">١٢٠ ج<span>/قطعة</span></div>
+          <button class="add-btn">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alejon -->
+    <div class="product-card">
+      <div class="product-img" style="background:linear-gradient(135deg,#1a1a3e,#0d0d20);">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#4040a0,#202060);"></div>
+        <div class="product-mockup">
+          <svg class="mockup-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+            <rect x="15" y="15" width="70" height="110" rx="12" fill="#E8E8F8" stroke="#C0C0E8" stroke-width="1.5"/>
+            <rect x="15" y="15" width="70" height="50" rx="12" fill="#C8C8F0"/>
+            <rect x="15" y="55" width="70" height="10" fill="#C8C8F0"/>
+            <text x="50" y="38" text-anchor="middle" fill="#2020A0" font-size="9" font-weight="bold" font-family="Arial">Alejon</text>
+            <text x="50" y="50" text-anchor="middle" fill="#4040C0" font-size="6" font-family="Arial">Urea Cream</text>
+            <text x="50" y="82" text-anchor="middle" fill="#333" font-size="6.5" font-family="Arial">ترطيب عميق</text>
+            <text x="50" y="95" text-anchor="middle" fill="#666" font-size="5.5" font-family="Arial">للبشرة الجافة</text>
+          </svg>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Alejon</div>
+        <div class="product-name">Urea Cream</div>
+        <div class="product-desc">كريم يوريا للترطيب العميق وعلاج البشرة الجافة</div>
+        <div class="product-footer">
+          <div class="product-price">٩٥ ج<span>/قطعة</span></div>
+          <button class="add-btn">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Limitless Hydrate -->
+    <div class="product-card">
+      <div class="product-img" style="background:linear-gradient(135deg,#004d40,#00251a);">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#00897b,#004d40);"></div>
+        <span class="product-badge" style="background:#00BFA5;">عرض</span>
+        <div class="product-mockup">
+          <svg class="mockup-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+            <rect x="15" y="8" width="70" height="125" rx="8" fill="white" stroke="#E0E0E0" stroke-width="1"/>
+            <rect x="15" y="8" width="70" height="50" rx="8" fill="#00BFA5"/>
+            <rect x="15" y="48" width="70" height="10" fill="#00BFA5"/>
+            <text x="50" y="28" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="Arial">LIMITLESS</text>
+            <text x="50" y="40" text-anchor="middle" fill="white" font-size="9" font-weight="bold" font-family="Arial">HYDRATE</text>
+            <text x="50" y="75" text-anchor="middle" fill="#00796B" font-size="6" font-family="Arial">Capsule Treatment</text>
+            <text x="50" y="88" text-anchor="middle" fill="#004D40" font-size="5.5" font-family="Arial">Original Formula</text>
+          </svg>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Limitless</div>
+        <div class="product-name">Hydrate Capsule Treatment</div>
+        <div class="product-desc">كبسولات ترطيب مكثفة للشعر التالف والجاف</div>
+        <div class="product-footer">
+          <div class="product-price">٢٢٠ ج<span>/علبة</span></div>
+          <button class="add-btn">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deer Sweet Candy -->
+    <div class="product-card">
+      <div class="product-img" style="background:linear-gradient(135deg,#4a0020,#2d0012);">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#c2185b,#880e4f);"></div>
+        <div class="product-mockup">
+          <svg class="mockup-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="80" rx="32" ry="55" fill="#F8F0F5" stroke="#E0B0C8" stroke-width="1.5"/>
+            <ellipse cx="50" cy="40" rx="20" ry="20" fill="#E91E8C"/>
+            <ellipse cx="50" cy="22" rx="8" ry="5" fill="#C2185B"/>
+            <text x="50" y="44" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="Arial">Deer</text>
+            <text x="50" y="80" text-anchor="middle" fill="#880E4F" font-size="6.5" font-weight="bold" font-family="Arial">Sweet Candy</text>
+            <text x="50" y="93" text-anchor="middle" fill="#C2185B" font-size="5.5" font-family="Arial">Body Lotion</text>
+          </svg>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Deer</div>
+        <div class="product-name">Sweet Candy Body Lotion</div>
+        <div class="product-desc">لوشن جسم بعطر حلو يدوم طويلاً مع ترطيب فائق</div>
+        <div class="product-footer">
+          <div class="product-price">٧٠ ج<span>/قطعة</span></div>
+          <button class="add-btn">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- OFFER BANNER -->
+  <div class="offer-banner">
+    <div class="offer-text">
+      <h2>🔥 عروض حصرية كل أسبوع!</h2>
+      <p>اشترك في نشرتنا واحصل على خصم ١٥٪ على أول طلب</p>
+    </div>
+    <div class="offer-action">
+      <button>اشترك الآن ←</button>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="section-header" style="max-width:1200px; margin-left:auto; margin-right:auto;">
+    <div class="section-tag">✦ أقسام الصيدلية ✦</div>
+    <h2 class="section-title">كل <span class="gold">احتياجاتك</span> في مكان واحد</h2>
+  </div>
+  <div class="categories-grid" style="max-width:1200px; margin:0 auto;">
+    <div class="cat-card"><span class="cat-icon">💄</span><div class="cat-name">مكياج</div><div class="cat-count">+120 منتج</div></div>
+    <div class="cat-card"><span class="cat-icon">🧴</span><div class="cat-name">العناية بالبشرة</div><div class="cat-count">+85 منتج</div></div>
+    <div class="cat-card"><span class="cat-icon">💇</span><div class="cat-name">العناية بالشعر</div><div class="cat-count">+95 منتج</div></div>
+    <div class="cat-card"><span class="cat-icon">🌸</span><div class="cat-name">عطور</div><div class="cat-count">+60 منتج</div></div>
+    <div class="cat-card"><span class="cat-icon">💊</span><div class="cat-name">أدوية</div><div class="cat-count">+200 منتج</div></div>
+    <div class="cat-card"><span class="cat-icon">🧪</span><div class="cat-name">فيتامينات</div><div class="cat-count">+75 منتج</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <div class="logo-circle" style="width:40px;height:40px;font-size:1.1rem;">💊</div>
+      <div class="logo-text">
+        صيدلية دواء أفندي
+        <span style="color:rgba(255,255,255,0.4)">DawsCandy Pharmacy</span>
+      </div>
+    </div>
+    <div class="footer-copy">© 2025 صيدلية دواء أفندي — جميع الحقوق محفوظة</div>
+    <div class="footer-links">
+      <a href="#">سياسة الخصوصية</a>
+      <a href="#">الشروط</a>
+      <a href="#">تواصل معنا</a>
+    </div>
+  </div>
+</footer>
+
+<div class="site-toast" role="status" aria-live="polite"></div>
+
+<script>
+  const navbar = document.getElementById('navbar');
+  const navToggle = document.querySelector('.nav-toggle');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const toast = document.querySelector('.site-toast');
+  const sections = [...document.querySelectorAll('section[id]')];
+  let toastTimer;
+
+  function updateScrollState() {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+    document.documentElement.style.setProperty('--scroll-progress', progress + '%');
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+
+    const activeSection = sections.find(section => {
+      const box = section.getBoundingClientRect();
+      return box.top <= 160 && box.bottom > 160;
+    });
+    if (activeSection) {
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + activeSection.id);
+      });
+    }
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  window.addEventListener('scroll', updateScrollState, { passive: true });
+  updateScrollState();
+
+  window.addEventListener('pointermove', (event) => {
+    document.documentElement.style.setProperty('--mouse-x', event.clientX + 'px');
+    document.documentElement.style.setProperty('--mouse-y', event.clientY + 'px');
+    document.documentElement.style.setProperty('--parallax-x', ((event.clientX / window.innerWidth) - 0.5) * 24 + 'px');
+    document.documentElement.style.setProperty('--parallax-y', ((event.clientY / window.innerHeight) - 0.5) * 18 + 'px');
+  }, { passive: true });
+
+  navToggle?.addEventListener('click', () => {
+    const isOpen = document.body.classList.toggle('menu-open');
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      document.body.classList.remove('menu-open');
+      navToggle?.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.stat-item, .section-header, .cosmetics-video-wrap, .cosmetics-info, .product-card, .offer-banner, .cat-card')
+    .forEach((el) => {
+      const index = [...el.parentElement.children].indexOf(el);
+      el.style.transitionDelay = Math.min(index * 0.07, 0.42) + 's';
+      observer.observe(el);
+    });
+
+  document.querySelectorAll('.product-card').forEach(card => {
+    card.addEventListener('pointermove', (event) => {
+      const rect = card.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      card.style.setProperty('--card-x', (x / rect.width) * 100 + '%');
+      card.style.setProperty('--card-y', (y / rect.height) * 100 + '%');
+      card.style.setProperty('--tilt-x', ((x / rect.width) - 0.5) * -8 + 'deg');
+      card.style.setProperty('--tilt-y', ((y / rect.height) - 0.5) * 8 + 'deg');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--tilt-x', '0deg');
+      card.style.setProperty('--tilt-y', '0deg');
+    });
+  });
+
+  document.querySelectorAll('button').forEach(button => {
+    button.addEventListener('click', (event) => {
+      const rect = button.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      ripple.style.left = (event.clientX - rect.left) + 'px';
+      ripple.style.top = (event.clientY - rect.top) + 'px';
+      button.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+    });
+  });
+
+  document.querySelectorAll('.add-btn').forEach(button => {
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const card = button.closest('.product-card');
+      const productName = card?.querySelector('.product-name')?.textContent?.trim() || 'المنتج';
+      showToast('تمت إضافة ' + productName + ' للسلة');
+    });
+  });
+</script>
+</body>
+</html>
